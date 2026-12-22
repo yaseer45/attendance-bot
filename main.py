@@ -23,7 +23,7 @@ HIGH_ROLE = 1552040939487363203
 LOG_ROOM = 1584904598693613714
 PANEL_ROOM = 1560106106867421235
 
-VOICE_ROOMS = [1555779860234768474,1555779825996660837,1555779775065362533,1555779729859153920,1555779650691665920,1555779695897739345,1555779618550718544,1555779437855907850,1555778970614767759,1555778730184671295,1555777167168901191,1555772652940042290]
+VOICE_ROOMS = [1555779860234768474,1555779825996660837,1555779775065362533,1555779729859153920,1555779650691665920,1555779695897739345,1555779618550718544,1555779437855907850,1555778970614767759,1555778730184671295,1555777167168901191,1555772652940042290,1555778470615715911]
 
 SHIFT_FILE="shifts.json"
 HOURS_FILE="hours.json"
@@ -119,7 +119,7 @@ class AttendanceView(discord.ui.View):
         if interaction.guild.icon: e.set_thumbnail(url=interaction.guild.icon.url)
         e.set_footer(text="Brave Town  •  CFW")
         await interaction.response.send_message(embed=e, ephemeral=True)
-        dm=discord.Embed(title="✅ تم تسجيل دخولك", description=f"**السيرفر:** {interaction.guild.name}\n━━━━━━━━━━━━━━━━━━━━\n\n**🕐 وقت الدخول:** {now.strftime('%d/%m/%Y %H:%M:%S')}\n**🔊 الروم:** {mem.voice.channel.name}\n\nخلك صاحي، كل 15 دقيقة بنرسل لك تنبيه ولازم تضغط صاحي، اذا ما ضغطت بنطردك من الفويس وتروح عليك نقاط هالدخول.", color=0x1a1a1a)
+        dm=discord.Embed(title="✅ تم تسجيل دخولك", description=f"**السيرفر:** {interaction.guild.name}\n━━━━━━━━━━━━━━━━━━━━\n\n**🕐 وقت الدخول:** {now.strftime('%d/%m/%Y %H:%M:%S')}\n**🔊 الروم:** {mem.voice.channel.name}\n\nخلك صاحي، كل 10 دقايق بنرسل لك تنبيه ولازم تضغط صاحي، اذا ما ضغطت بنطردك من الفويس وتروح عليك نقاط هالدخول.\n\n⚠️ تنبيه: اذا طلعت من الروم او غيرت روم وانت مداوم، بيوقف حساب وقتك تلقائي وما تنحسب لك نقاط، ولازم تسجل دخول مرة ثانية.", color=0x1a1a1a)
         if interaction.guild.banner: dm.set_image(url=interaction.guild.banner.url)
         await send_dm(m, dm)
         await send_log(interaction.guild, discord.Embed(title="🟢  تسجيل دخول", description=f"**👤 الشخص:** {m.mention}\n**🕐 الوقت:** {now.strftime('%d/%m/%Y %H:%M:%S')}\n**🔊 الروم الصوتي:** {mem.voice.channel.mention}", color=0x1a1a1a))
@@ -133,16 +133,17 @@ class AttendanceView(discord.ui.View):
         del shifts[uid]; save_json(SHIFT_FILE, shifts)
         hours=get_hours()
         if uid not in hours: hours[uid]={"total":0,"count":0}
+        before_total=hours[uid]["total"]
         hours[uid]["total"]+=diff; hours[uid]["count"]+=1; save_json(HOURS_FILE, hours)
         total=hours[uid]["total"]
-        e=discord.Embed(title="BRAVE TOWN  •  بريف تاون", description=f"━━━━━━━━━━━━━━━━━━━━\n**تم تسجيل خروجك**\n━━━━━━━━━━━━━━━━━━━━\n\n**👤 الشخص:** {m.mention}\n**🕐 دخلت:** {start.strftime('%H:%M:%S')}\n**🕐 طلعت:** {now.strftime('%H:%M:%S')}\n**⏱️ قعدت هالمرة:** {fmt(diff)}\n**🏆 مجموع ساعاتك:** {fmt(total)}\n\n━━━━━━━━━━━━━━━━━━━━", color=0x1a1a1a)
+        e=discord.Embed(title="BRAVE TOWN  •  بريف تاون", description=f"━━━━━━━━━━━━━━━━━━━━\n**تم تسجيل خروجك**\n━━━━━━━━━━━━━━━━━━━━\n\n**👤 الشخص:** {m.mention}\n**🕐 دخلت:** {start.strftime('%H:%M:%S')}\n**🕐 طلعت:** {now.strftime('%H:%M:%S')}\n**⏱️ قعدت هالمرة:** {fmt(diff)}\n**🏆 مجموعك قبل:** {fmt(before_total)}\n**🏆 مجموعك بعد:** {fmt(total)}\n\n━━━━━━━━━━━━━━━━━━━━", color=0x1a1a1a)
         if interaction.guild.banner: e.set_image(url=interaction.guild.banner.url)
         e.set_footer(text="Brave Town  •  CFW")
         await interaction.response.send_message(embed=e, ephemeral=True)
-        dm=discord.Embed(title="👋 تم تسجيل خروجك", description=f"**السيرفر:** {interaction.guild.name}\n━━━━━━━━━━━━━━━━━━━━\n\n**🕐 دخلت:** {start.strftime('%d/%m %H:%M:%S')}\n**🕐 طلعت:** {now.strftime('%d/%m %H:%M:%S')}\n**⏱️ قعدت هالمرة:** {fmt(diff)} ({fmt_text(diff)})\n**🏆 مجموع ساعاتك:** {fmt(total)}\n**🔁 عدد مرات دوامك:** {hours[uid]['count']} مرة", color=0x1a1a1a)
+        dm=discord.Embed(title="👋 تم تسجيل خروجك", description=f"**السيرفر:** {interaction.guild.name}\n━━━━━━━━━━━━━━━━━━━━\n\n**🕐 دخلت:** {start.strftime('%d/%m %H:%M:%S')}\n**🕐 طلعت:** {now.strftime('%d/%m %H:%M:%S')}\n**⏱️ قعدت هالمرة:** {fmt(diff)} ({fmt_text(diff)})\n**🏆 مجموعك قبل:** {fmt(before_total)}\n**🏆 مجموعك بعد:** {fmt(total)}\n**🔁 عدد مرات دوامك:** {hours[uid]['count']} مرة", color=0x1a1a1a)
         if interaction.guild.banner: dm.set_image(url=interaction.guild.banner.url)
         await send_dm(m, dm)
-        await send_log(interaction.guild, discord.Embed(title="🔴  تسجيل خروج", description=f"**👤 الشخص:** {m.mention}\n**⏱️ قعد:** {fmt(diff)}\n**🏆 مجموعه:** {fmt(total)}\n**🕐 الوقت:** {now.strftime('%d/%m/%Y %H:%M:%S')}", color=0x1a1a1a))
+        await send_log(interaction.guild, discord.Embed(title="🔴  تسجيل خروج", description=f"**👤 الشخص:** {m.mention}\n**⏱️ قعد:** {fmt(diff)}\n**🏆 مجموعه قبل:** {fmt(before_total)}\n**🏆 مجموعه بعد:** {fmt(total)}\n**🕐 الوقت:** {now.strftime('%d/%m/%Y %H:%M:%S')}", color=0x1a1a1a))
     @discord.ui.button(label="التوب", style=discord.ButtonStyle.gray, emoji="🏆", custom_id="att_top", row=0)
     async def top(self, interaction, button):
         hours=get_hours()
@@ -229,7 +230,7 @@ class AdminActionsView(discord.ui.View):
         await interaction.response.send_message(f"تم باند {mem.mention} من السيرفر", ephemeral=True)
         await send_log(interaction.guild, discord.Embed(title="باند", description=f"**الشخص:** {mem.mention}\n**بواسطة:** {interaction.user.mention}", color=0x1a1a1a))
 
-@tasks.loop(minutes=15)
+@tasks.loop(minutes=10)
 async def afk_check():
     shifts=get_shifts()
     if not shifts: return
@@ -265,7 +266,7 @@ async def before_afk(): await bot.wait_until_ready()
 @bot.command(name="بانل_دوام")
 async def panel_cmd(ctx):
     if not ctx.author.guild_permissions.administrator: return await ctx.send("ادارة بس!")
-    e=discord.Embed(title="BRAVE TOWN  •  بريف تاون", description="━━━━━━━━━━━━━━━━━━━━\n**نظام الرقابة**\nسجل دخولك وانت داخل الروم الصوتي\n━━━━━━━━━━━━━━━━━━━━\n\n**شروط الدخول:**\n• لازم تكون اداري\n• لازم تكون داخل روم صوتي حق الادارة\n\n**تنبيه:** كل 15 دقيقة بيجيك تنبيه بالخاص ولازم تضغط صاحي\n\n━━━━━━━━━━━━━━━━━━━━", color=0x1a1a1a)
+    e=discord.Embed(title="BRAVE TOWN  •  بريف تاون", description="━━━━━━━━━━━━━━━━━━━━\n**نظام الرقابة**\nسجل دخولك وانت داخل الروم الصوتي\n━━━━━━━━━━━━━━━━━━━━\n\n**شروط الدخول:**\n• لازم تكون اداري\n• لازم تكون داخل روم صوتي حق الادارة\n\n**تنبيه:** كل 10 دقايق بيجيك تنبيه بالخاص ولازم تضغط صاحي\n\n**⚠️ اذا طلعت من الروم او غيرت روم وانت مداوم، بيوقف حسابك ولازم تسجل دخول مرة ثانية**\n\n━━━━━━━━━━━━━━━━━━━━", color=0x1a1a1a)
     if ctx.guild.banner: e.set_image(url=ctx.guild.banner.url)
     if ctx.guild.icon: e.set_thumbnail(url=ctx.guild.icon.url)
     e.set_footer(text="Brave Town  •  CFW")
@@ -300,6 +301,29 @@ async def on_message(message):
         await message.channel.send(embed=e, view=AdminActionsView(mem.id))
         await bot.process_commands(message); return
     await bot.process_commands(message)
+
+@bot.event
+async def on_voice_state_update(member, before, after):
+    if member.bot: return
+    uid=str(member.id)
+    shifts=get_shifts()
+    if uid not in shifts: return
+    # طلع من الفويس نهائيا
+    if after.channel is None:
+        start=datetime.fromisoformat(shifts[uid])
+        del shifts[uid]; save_json(SHIFT_FILE, shifts)
+        await send_dm(member, discord.Embed(title="⏹️ توقف حساب وقتك", description=f"طلعت من الروم الصوتي\nتم الغاء دخولك وما انحسبت لك نقاط هالدخول\nدخولك كان من {start.strftime('%H:%M')}\nارجع ادخل الروم وسجل دخول مرة ثانية", color=0x1a1a1a))
+        await send_log(member.guild, discord.Embed(title="⏹️ توقف دوام - طلع من الروم", description=f"**الشخص:** {member.mention}\n**كان مداوم من:** {start.strftime('%H:%M')}\nطلع من الفويس، تم الغاء دخوله وما انحسبت له نقاط", color=0x1a1a1a))
+        return
+    # غير روم وهو مداوم
+    if before.channel is not None and after.channel is not None and before.channel.id != after.channel.id:
+        start=datetime.fromisoformat(shifts[uid])
+        del shifts[uid]; save_json(SHIFT_FILE, shifts)
+        try: await member.move_to(None)
+        except: pass
+        await send_dm(member, discord.Embed(title="⏹️ توقف حساب وقتك", description=f"غيرت روم وانت مداوم\nتم الغاء دخولك وما انحسبت لك نقاط هالدخول\nدخولك كان من {start.strftime('%H:%M')}\nارجع للروم وسجل دخول مرة ثانية", color=0x1a1a1a))
+        await send_log(member.guild, discord.Embed(title="⏹️ توقف دوام - غير روم", description=f"**الشخص:** {member.mention}\n**كان مداوم من:** {start.strftime('%H:%M')}\n**من روم:** {before.channel.mention} **الى:** {after.channel.mention}\nغير روم وهو مداوم، تم الغاء دخوله وما انحسبت له نقاط", color=0x1a1a1a))
+        return
 
 @bot.event
 async def on_ready():
